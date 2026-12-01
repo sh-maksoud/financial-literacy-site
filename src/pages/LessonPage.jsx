@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { getLesson, lessons, units, activities, bookPages } from '../data/index.js'
 import { makeSelfTest, selfTestBankSize } from '../data/selfTest.js'
 import Rich, { Inline } from '../components/Rich.jsx'
 import Quiz from '../components/Quiz.jsx'
 import SpeakBtn from '../components/SpeakBtn.jsx'
+import ReadAloud from '../components/ReadAloud.jsx'
 import { B, ArBlock, useAr } from '../lang.jsx'
 import BookReader from './BookReader.jsx'
 
@@ -33,23 +34,12 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
   const firstPage = bookPages.find((p) => p.lesson === lesson.id)?.page
 
   const setTab = (t) => go(`/lesson/${lesson.id}/${t}`)
+  const bodyRef = useRef(null)
 
   return (
     <article className="lesson">
       <header className="lesson-head">
-        <div className="lesson-pick">
-          <span className="crumbs">{lesson.unitIcon} Unit {lesson.unitId}: {lesson.unitEn}</span>
-          {/* choose another lesson */}
-          <select className="lesson-select" value={lesson.id} onChange={(e) => go(`/lesson/${e.target.value}/${active}`)} aria-label="Choose another lesson">
-            {units.map((u) => (
-              <optgroup key={u.id} label={`Unit ${u.id}: ${u.en}`}>
-                {u.lessons.map((l) => (
-                  <option key={l.id} value={l.id}>{l.id}. {l.en}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
+        <div className="crumbs">{lesson.unitIcon} Unit {lesson.unitId}: {lesson.unitEn}</div>
         <h1>
           <span className="num">{lesson.id}</span> {lesson.en}
           <SpeakBtn text={lesson.en} />
@@ -80,6 +70,20 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
         </details>
       </header>
 
+      {/* fixed bar: choose another lesson + the lesson tabs */}
+      <div className="lesson-sticky">
+        <label className="lesson-jump">
+          <span>📚</span>
+          <select value={lesson.id} onChange={(e) => go(`/lesson/${e.target.value}/${active}`)} aria-label="Go to another lesson">
+            {units.map((u) => (
+              <optgroup key={u.id} label={`Unit ${u.id}: ${u.en}`}>
+                {u.lessons.map((l) => (
+                  <option key={l.id} value={l.id}>Lesson {l.id}: {l.en}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
       <nav className={'tabs lesson-tabs n' + tabs.length} role="tablist">
         {tabs.map((t, k) => (
           <button key={t.id} role="tab" aria-selected={active === t.id} className={(active === t.id ? 'on ' : '') + (k < tabs.findIndex((x) => x.id === active) ? 'past' : '')} onClick={() => setTab(t.id)}>
@@ -93,8 +97,14 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
           </button>
         ))}
       </nav>
+      </div>
 
-      <section className="tab-body">
+      <section className="tab-body" ref={bodyRef}>
+        {active !== 'text' && active !== 'quiz' && (
+          <div className="read-bar">
+            <ReadAloud target={bodyRef} id={`${lesson.id}-${active}`} label="Read this part aloud" />
+          </div>
+        )}
         {active === 'text' && <BookReader lessonId={lesson.id} go={go} />}
         {active === 'explain' && <Explain lesson={lesson} />}
         {active === 'terms' && <Terms lesson={lesson} />}

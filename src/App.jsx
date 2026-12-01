@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { units } from './data/index.js'
 import { useStored, PROGRESS_KEY, emptyProgress } from './utils.js'
 import { LangCtx } from './lang.jsx'
-import { stopSpeech } from './tts.js'
+import { stopSpeech, onSpeaking, speakingOwner } from './tts.js'
 import Home from './pages/Home.jsx'
 import Search from './pages/Search.jsx'
 import LessonPage from './pages/LessonPage.jsx'
@@ -53,7 +53,7 @@ const NAV_REST = [
   ['/guide', '🧭', 'Study Guide', 'دليل المذاكرة'],
   ['/progress', '📊', 'My Progress', 'تقدمي'],
 ]
-export const VERSION = 'Version 22 · 1 Dec 2026'
+export const VERSION = 'Version 26 · 1 Dec 2026'
 
 export default function App() {
   const [route, go] = useHashRoute()
@@ -82,6 +82,10 @@ export default function App() {
   }
   // ↑ Back to top: shown after scrolling down a little
   const [showTop, setShowTop] = useState(false)
+  // whatever is being read aloud, a fixed ⏸ Stop button stays on screen
+  const [speaking, setSpeaking] = useState(speakingOwner())
+  useEffect(() => onSpeaking(setSpeaking), [])
+  const ownPlayer = ['lesson-reader', 'book-reader', 'film'].includes(speaking) // these pages have their own fixed player
   useEffect(() => {
     const on = () => setShowTop(window.scrollY > 400)
     on()
@@ -220,11 +224,16 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <div className="version">{VERSION}</div>
+          {/* version kept for reference only (not shown): {VERSION} */}
         </aside>
         {menu && <div className="backdrop" onClick={() => setMenu(false)} />}
 
         <main className="content" key={parts.slice(0, 2).join("/")}>{page}</main>
+        {speaking && !ownPlayer && (
+          <button className="speech-fab" onClick={() => stopSpeech()} title="Stop reading" aria-label="Stop reading">
+            <span className="eq"><i /><i /><i /></span> ⏸ Stop
+          </button>
+        )}
         {showTop && (
           <button className="to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} title="Back to top" aria-label="Back to top">↑</button>
         )}

@@ -90,6 +90,21 @@ export default function BookReader({ page, lessonId, go }) {
   const [showImg, setShowImg] = useState(false)
   const [arBlocks, setArBlocks] = useState({})
   const [pop, setPop] = useState(null)
+  // the meaning box disappears as soon as you scroll / move the page
+  useEffect(() => {
+    if (!pop) return
+    const y0 = window.scrollY
+    const close = () => Math.abs(window.scrollY - y0) > 12 && setPop(null)
+    const closeNow = () => setPop(null)
+    window.addEventListener('scroll', close, { passive: true })
+    window.addEventListener('resize', closeNow)
+    window.addEventListener('touchmove', closeNow, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', close)
+      window.removeEventListener('resize', closeNow)
+      window.removeEventListener('touchmove', closeNow)
+    }
+  }, [pop])
   const posRef = useRef(0) // index of the chunk being read
   const resumeOnLoad = useRef(false)
   const OWNER = lessonMode ? 'lesson-reader' : 'book-reader'
@@ -306,14 +321,6 @@ export default function BookReader({ page, lessonId, go }) {
               <Fragment key={b}>
                 {lessonMode && blk.first && <div className="page-no">Book {printed(blk.page)}</div>}
                 <div id={`blk-${OWNER}-${b}`} data-b={b} className={`blk blk-${blk.type} ${isCur ? 'reading' : ''}`}>
-                  <div className="blk-tools">
-                    <button className={'icon-btn' + (isCur && state === 'playing' ? ' on' : '')} title={isCur && state === 'playing' ? 'Stop' : 'Read from here'}
-                      onClick={(e) => { e.stopPropagation(); if (isCur && state === 'playing') pause(); else playFrom(firstChunkOf(b)) }}>{isCur && state === 'playing' ? '⏸' : '🔈'}</button>
-                    {!showArAll && (
-                      <button className={'icon-btn ar-btn ' + (arBlocks[b] ? 'on' : '')} title="Arabic translation of this paragraph"
-                        onClick={(e) => { e.stopPropagation(); setArBlocks((s) => ({ ...s, [b]: !s[b] })) }}>ع</button>
-                    )}
-                  </div>
                   <div className="blk-text">
                     {blk.type === 'tbl' ? (
                       <BookTable md={blk.en} b={b} onWord={openWord} />
@@ -328,6 +335,9 @@ export default function BookReader({ page, lessonId, go }) {
                           ) : (
                             <Fragment key={ti}>{tk.t}</Fragment>
                           ),
+                        )}
+                        {blk.type !== 'h' && blk.type !== 'h3' && (
+                          <SpeakBtn text={blk.tokens.map((t) => speakForm(t.t)).join('')} title="Read this paragraph" className="para-speak" />
                         )}
                       </Tag>
                     )}

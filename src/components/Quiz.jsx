@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { shuffle } from '../utils.js'
 import { Inline } from './Rich.jsx'
 import { ArBlock } from '../lang.jsx'
+import SpeakBtn from './SpeakBtn.jsx'
 
 function Why({ q }) {
   return (
@@ -96,7 +97,7 @@ export default function Quiz({ questions, onFinish, title, showSource }) {
         {q.src && <span className="chip">{q.src}</span>}
       </div>
       <div className="bar"><i style={{ width: `${(idx / prepared.length) * 100}%` }} /></div>
-      <p className="en-q">{q.q}</p>
+      <p className="en-q">{q.q} <SpeakBtn text={[q.q, ...q.opts.map((o, k) => `${String.fromCharCode(65 + k)}: ${o.o}.`)].join(' ')} /></p>
       <div className="options">
         {q.opts.map((op, k) => {
           let cls = 'opt'

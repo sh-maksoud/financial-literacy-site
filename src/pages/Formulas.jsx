@@ -1,4 +1,9 @@
 import { formulas } from '../data/index.js'
+import SpeakBtn from '../components/SpeakBtn.jsx'
+
+// how to say the maths symbols
+const say = (t) =>
+  t.replace(/÷/g, ' divided by ').replace(/×/g, ' times ').replace(/[−–]/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ').replace(/ⁿ/g, ' to the power n ').replace(/¹⁵/g, ' to the power 15 ').replace(/≈/g, ' about ').replace(/→/g, ', then ').replace(/·/g, ', ')
 
 export default function Formulas({ go }) {
   const sorted = [...formulas].sort((a, b) => a.lesson - b.lesson)
@@ -13,7 +18,7 @@ export default function Formulas({ go }) {
         {sorted.map((f, k) => (
           <div className="formula" key={k}>
             <div className="f-head">
-              <b>{f.name}</b>
+              <b>{f.name} <SpeakBtn text={say(`${f.name}: ${f.f}`)} /></b>
               <button className="chip link-chip" onClick={() => go(`/lesson/${f.lesson}`)}>Lesson {f.lesson}</button>
             </div>
             <div className="f-ar" lang="ar" dir="rtl">{f.ar}</div>
