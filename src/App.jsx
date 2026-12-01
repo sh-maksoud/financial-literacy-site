@@ -4,6 +4,7 @@ import { useStored, PROGRESS_KEY, emptyProgress } from './utils.js'
 import { LangCtx } from './lang.jsx'
 import { stopSpeech } from './tts.js'
 import Home from './pages/Home.jsx'
+import Search from './pages/Search.jsx'
 import LessonPage from './pages/LessonPage.jsx'
 import Glossary from './pages/Glossary.jsx'
 import Flashcards from './pages/Flashcards.jsx'
@@ -52,7 +53,7 @@ const NAV_REST = [
   ['/guide', '🧭', 'Study Guide', 'دليل المذاكرة'],
   ['/progress', '📊', 'My Progress', 'تقدمي'],
 ]
-export const VERSION = 'Version 15 · 1 Dec 2026'
+export const VERSION = 'Version 21 · 1 Dec 2026'
 
 export default function App() {
   const [route, go] = useHashRoute()
@@ -86,7 +87,7 @@ export default function App() {
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
-  const isOn = (to) => route === to || (to !== '/' && route.startsWith(to + '/') && !(to === '/assessments' && route.startsWith('/assessments/guide')))
+  const isOn = (to) => route === to || (to !== '/' && route.startsWith(to + '/'))
   const navTo = (to) => {
     setMenu(false)
     go(to)
@@ -94,6 +95,7 @@ export default function App() {
 
   let page
   if (parts[0] === 'lesson') page = <LessonPage id={parts[1]} tab={parts[2]} go={navTo} progress={prog} setProgress={setProgress} />
+  else if (parts[0] === 'search') page = <Search q={decodeURIComponent(parts.slice(1).join('/'))} go={navTo} />
   else if (parts[0] === 'book') page = <BookReader page={parts[1]} go={navTo} />
   else if (parts[0] === 'models') page = <ModelExams id={parts[1]} go={navTo} progress={prog} setProgress={setProgress} />
   else if (parts[0] === 'films') page = <Films unit={parts[1]} lesson={parts[2]} go={navTo} />
@@ -126,12 +128,13 @@ export default function App() {
             </span>
           </button>
           <div className="spacer" />
+          <button className={'icon-btn search-btn' + (parts[0] === 'search' ? ' on' : '')} onClick={() => navTo('/search')} title="Search the site" aria-label="Search">🔍</button>
           <button
             className={'lang-toggle ' + (ar ? 'on' : '')}
             onClick={() => setAr(!ar)}
             title="Show / hide the Arabic translation under every part"
           >
-            <span lang="ar">ع</span> {ar ? 'Arabic: ON' : 'Arabic: OFF'}
+            <span lang="ar">ع</span> <span className="lt-txt">{ar ? 'Arabic: ON' : 'Arabic: OFF'}</span>
           </button>
           <button className="icon-btn" onClick={() => setDark(!dark)} title="Dark mode">{dark ? '☀️' : '🌙'}</button>
         </header>

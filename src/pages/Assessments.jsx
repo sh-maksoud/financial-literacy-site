@@ -20,10 +20,9 @@ export default function Assessments({ book, week, go }) {
   return (
     <div className="assess">
       <div className="row between">
-        {book !== 'guide' && <button className="link" onClick={() => go('/assessments')}>← Assessments & review</button>}
+        <button className="link" onClick={() => go('/assessments')}>← Assessments & review</button>
       </div>
-      <h1>{book === 'review' ? '📘' : book === 'guide' ? '📑' : '📒'} {b.title}</h1>
-      {book === 'guide' && <B en="" ar={b.titleAr} />}
+      <h1>{book === 'review' ? '📘' : '📒'} {b.title}</h1>
       {b.author && <p className="muted">by {b.author}</p>}
       <p className="hint">
         <B en={b.note && book !== 'review' ? b.note : 'Extra review questions with model answers, Arabic translation and explanations – these are not the official weekly assessments. ⚠️ marks a question that goes beyond the Ministry textbook — treat it as extra information.'}

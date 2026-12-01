@@ -13,6 +13,7 @@ A React + Vite + CSS website for **Financial Literacy – Second Year Baccalaure
 - **22 lessons in 6 units** – the full lesson text from the textbook (with audio, translation and tap-a-word meanings), explanation, key terms, tips & common mistakes, worked examples, every **Try** question with a model answer, and a self-test
 - **🛠️ Model projects** – complete sample solutions for the four activity lessons (8, 12, 16, 20)
 - **🧾 Mock Exams** – 4 comprehensive timed mock exams (40 questions, 50 min) + one test per unit, with a question grid, flags, auto-submit, a report by unit, review of every mistake, and "Retry my mistakes"
+- **🔍 Search** – search the whole site (lessons, terms, formulas, textbook, all questions) in English or Arabic
 - **📒 Weekly Assessments** – the official weekly assessments, weeks 1–10, every question solved and checkable (MCQ, True/False, short answer)
 - **📘 Review & Extra Questions** – extra review questions for weeks 1–9 with model answers and vocabulary
 - Glossary, flashcards, 12 interactive calculators, printable formula sheet, practice exams, study guide, progress tracking, dark mode, mobile friendly

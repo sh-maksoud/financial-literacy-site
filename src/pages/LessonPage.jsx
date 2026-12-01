@@ -8,14 +8,14 @@ import BookReader from './BookReader.jsx'
 
 // tabs in study order: read → understand → learn the words → see it solved → avoid mistakes → practise → test
 const TABS = [
-  { id: 'text', label: 'Lesson Text', icon: '📗', ar: 'نص الدرس' },
-  { id: 'explain', label: 'Explanation', icon: '📖', ar: 'الشرح' },
-  { id: 'terms', label: 'Key Terms', icon: '🔤', ar: 'المصطلحات' },
-  { id: 'examples', label: 'Worked Examples', icon: '🧮', ar: 'أمثلة محلولة' },
-  { id: 'tricks', label: 'Tips & Mistakes', icon: '💡', ar: 'تريكات وأخطاء' },
-  { id: 'try', label: 'Book Questions', icon: '✍️', ar: 'أسئلة الكتاب' },
-  { id: 'project', label: 'Model Project', icon: '🛠️', ar: 'المشروع النموذجي', only: (l) => !!activities[l.id] },
-  { id: 'quiz', label: 'Self-Test', icon: '🎯', ar: 'اختبر نفسك' },
+  { id: 'text', short: 'Text', label: 'Lesson Text', icon: '📗', ar: 'نص الدرس' },
+  { id: 'explain', short: 'Explain', label: 'Explanation', icon: '📖', ar: 'الشرح' },
+  { id: 'terms', short: 'Terms', label: 'Key Terms', icon: '🔤', ar: 'المصطلحات' },
+  { id: 'examples', short: 'Examples', label: 'Worked Examples', icon: '🧮', ar: 'أمثلة محلولة' },
+  { id: 'tricks', short: 'Tips', label: 'Tips & Mistakes', icon: '💡', ar: 'تريكات وأخطاء' },
+  { id: 'try', short: 'Questions', label: 'Book Questions', icon: '✍️', ar: 'أسئلة الكتاب' },
+  { id: 'project', short: 'Project', label: 'Model Project', icon: '🛠️', ar: 'المشروع النموذجي', only: (l) => !!activities[l.id] },
+  { id: 'quiz', short: 'Self-Test', label: 'Self-Test', icon: '🎯', ar: 'اختبر نفسك' },
 ]
 
 export default function LessonPage({ id, tab, go, progress, setProgress }) {
@@ -68,11 +68,12 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
         </details>
       </header>
 
-      <nav className="tabs" role="tablist">
+      <nav className={'tabs lesson-tabs n' + tabs.length} role="tablist">
         {tabs.map((t, k) => (
           <button key={t.id} role="tab" aria-selected={active === t.id} className={(active === t.id ? 'on ' : '') + (k < tabs.findIndex((x) => x.id === active) ? 'past' : '')} onClick={() => setTab(t.id)}>
             <span className="step-n">{k + 1}</span>
             <span className="step-ic">{t.icon}</span>
+            <span className="step-short">{t.short}</span>
             <span className="step-txt">
               {t.label}
               {ar && <small lang="ar">{t.ar}</small>}

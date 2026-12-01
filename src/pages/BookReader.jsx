@@ -208,7 +208,7 @@ export default function BookReader({ page, lessonId, go }) {
     const sel = window.getSelection?.().toString().trim()
     if (sel && sel.includes(' ')) return // a phrase is selected – handled by onMouseUp
     const word = ti >= 0 ? blocks[b].tokens[ti].t : w
-    setPop({ kind: 'word', word, b, rect: e.currentTarget.getBoundingClientRect() })
+    setPop({ kind: 'word', word, b, ti, rect: e.currentTarget.getBoundingClientRect() })
   }
   const onMouseUp = (e) => {
     const sel = window.getSelection?.()
@@ -458,17 +458,17 @@ function WordPopup({ pop, blocks, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const narrow = window.innerWidth < 700
-  const style = narrow
-    ? {}
-    : {
-        top: Math.min(pop.rect.bottom + window.scrollY + 6, window.scrollY + window.innerHeight - 40),
-        left: Math.max(12, Math.min(pop.rect.left + window.scrollX - 16, window.innerWidth - 300)),
-      }
+  // small box right next to the tapped word (below it, or above it when the word is low on the screen)
+  const W = Math.min(240, window.innerWidth - 24)
+  const above = pop.rect.top > window.innerHeight * 0.6
+  const style = {
+    top: above ? pop.rect.top + window.scrollY - 6 : pop.rect.bottom + window.scrollY + 6,
+    left: Math.max(12, Math.min(pop.rect.left + window.scrollX + pop.rect.width / 2 - W / 2, window.innerWidth - W - 12)),
+  }
   const shown = isWord ? clean : pop.word
 
   return (
-    <div className={'word-pop ' + (narrow ? 'sheet' : '')} style={style} onClick={(e) => e.stopPropagation()} onMouseUp={(e) => e.stopPropagation()}>
+    <div className={'word-pop' + (above ? ' above' : '')} style={style} onClick={(e) => e.stopPropagation()} onMouseUp={(e) => e.stopPropagation()}>
       <button className="icon-btn close" onClick={onClose} title="Close">✕</button>
       <div className="wp-word">
         <b>{shown}</b>
@@ -490,6 +490,39 @@ function WordPopup({ pop, blocks, onClose }) {
       )}
     </div>
   )
+}
+
+// the English sentence around the tapped word + its Arabic translation
+const splitEn = (t) => t.replace(/\*\*/g, '').split(/(?<=[.!?;:])\s+(?=[A-Z0-9"“(•])/).filter((x) => x.trim())
+const splitAr = (t) => t.replace(/\*\*/g, '').split(/(?<=[.!؟?؛:])\s+/).filter((x) => x.trim())
+function sentenceInContext(blk, ti, word) {
+  if (!blk || blk.type === 'tbl' || !blk.en) return null
+  const plain = blk.en.replace(/\*\*/g, '')
+  // character position of the tapped word
+  let pos = -1
+  if (ti != null && ti >= 0 && blk.tokens) pos = blk.tokens.slice(0, ti).reduce((n, t) => n + t.t.length, 0)
+  if (pos < 0) pos = plain.toLowerCase().indexOf(word.toLowerCase())
+  if (pos < 0) return null
+  const en = splitEn(plain)
+  let start = 0, k = 0
+  for (; k < en.length; k++) {
+    const at = plain.indexOf(en[k], start)
+    if (pos < at + en[k].length) { start = at; break }
+    start = at + en[k].length
+  }
+  if (k >= en.length) k = en.length - 1
+  const sent = en[k]
+  const rel = Math.max(0, pos - plain.indexOf(sent))
+  const wIdx = sent.toLowerCase().indexOf(word.toLowerCase(), Math.max(0, rel - 2))
+  const i = wIdx >= 0 ? wIdx : sent.toLowerCase().indexOf(word.toLowerCase())
+  const ar = blk.ar ? splitAr(blk.ar) : []
+  return {
+    before: i >= 0 ? sent.slice(0, i) : sent,
+    word: i >= 0 ? sent.slice(i, i + word.length) : '',
+    after: i >= 0 ? sent.slice(i + word.length) : '',
+    // same number of sentences → show the matching Arabic sentence, otherwise the whole paragraph
+    ar: ar.length === en.length ? ar[k] : blk.ar ? blk.ar.replace(/\*\*/g, '') : '',
+  }
 }
 
 const STOP = new Set('a an the of to in on at by for and or but is are was were be been as with from that this these those it its their our your his her not no than then so such into over under per can may will would should could has have had do does did which who what when where how all any each more most less some other own same very just also only'.split(' '))
