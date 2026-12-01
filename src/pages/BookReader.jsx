@@ -294,7 +294,7 @@ export default function BookReader({ page, lessonId, go }) {
         <button className={'btn small ' + (showImg ? 'primary' : 'ghost')} onClick={() => setShowImg(!showImg)}>🖼️ Original page{lessonMode ? 's' : ''}</button>
       </div>
 
-      <div className={'reader-body ' + (showImg ? 'with-img' : '')}>
+      <div className={'reader-body ' + (showImg && wideScreen() ? 'with-img' : '')}>
         <article className="book-page" onMouseUp={onMouseUp}>
           {!lessonMode && (
             <div className="page-no">Book {printed(pg.page)} · {lessonTitle(pg.lesson)}</div>
@@ -348,7 +348,7 @@ export default function BookReader({ page, lessonId, go }) {
             </div>
           )}
         </article>
-        {showImg && (
+        {showImg && wideScreen() && (
           <aside className="page-img">
             {shown.map((p) => (
               <img key={p.page} src={`./pages/p${p.page}.jpg`} alt={`Textbook page ${printed(p.page)}`} loading="lazy" />
@@ -356,6 +356,21 @@ export default function BookReader({ page, lessonId, go }) {
           </aside>
         )}
       </div>
+
+      {showImg && !wideScreen() && (
+        // phones / small screens: the original pages open in a full-screen viewer
+        <div className="img-modal" onClick={() => setShowImg(false)}>
+          <div className="img-modal-bar" onClick={(e) => e.stopPropagation()}>
+            <b>🖼️ Original page{shown.length > 1 ? 's' : ''} · Book {shown.map((p) => printed(p.page)).join(', ')}</b>
+            <button className="btn small" onClick={() => setShowImg(false)}>✕ Close</button>
+          </div>
+          <div className="img-modal-body" onClick={(e) => e.stopPropagation()}>
+            {shown.map((p) => (
+              <img key={p.page} src={`./pages/p${p.page}.jpg`} alt={`Textbook page ${printed(p.page)}`} loading="lazy" />
+            ))}
+          </div>
+        </div>
+      )}
 
       {hasTTS && state !== 'idle' && (
         <div className="fab-player" onClick={(e) => e.stopPropagation()}>
@@ -409,6 +424,8 @@ function BookTable({ md, b, onWord, ar }) {
     </div>
   )
 }
+
+const wideScreen = () => window.innerWidth > 1100
 
 // ───────── dictionary popup ─────────
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim()

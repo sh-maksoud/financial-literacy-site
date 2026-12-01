@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { getLesson, lessons, activities, bookPages } from '../data/index.js'
+import { useMemo, useState } from 'react'
+import { getLesson, lessons, units, activities, bookPages } from '../data/index.js'
+import { makeSelfTest, selfTestBankSize } from '../data/selfTest.js'
 import Rich, { Inline } from '../components/Rich.jsx'
 import Quiz from '../components/Quiz.jsx'
 import SpeakBtn from '../components/SpeakBtn.jsx'
@@ -36,9 +37,18 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
   return (
     <article className="lesson">
       <header className="lesson-head">
-        <div className="crumbs">
-          {lesson.unitIcon} Unit {lesson.unitId}: {lesson.unitEn}
-          {ar && <span className="ar-sub" lang="ar" dir="rtl">الوحدة {lesson.unitId}: {lesson.unitAr}</span>}
+        <div className="lesson-pick">
+          <span className="crumbs">{lesson.unitIcon} Unit {lesson.unitId}: {lesson.unitEn}</span>
+          {/* choose another lesson */}
+          <select className="lesson-select" value={lesson.id} onChange={(e) => go(`/lesson/${e.target.value}/${active}`)} aria-label="Choose another lesson">
+            {units.map((u) => (
+              <optgroup key={u.id} label={`Unit ${u.id}: ${u.en}`}>
+                {u.lessons.map((l) => (
+                  <option key={l.id} value={l.id}>{l.id}. {l.en}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
         </div>
         <h1>
           <span className="num">{lesson.id}</span> {lesson.en}
@@ -46,20 +56,22 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
         </h1>
         {ar && <h2 className="ar-title" lang="ar" dir="rtl">{lesson.ar}</h2>}
         <p className="meta">
-          📄 Textbook page {lesson.page}
+          <span>📄 Page {lesson.page}</span>
           {firstPage && (
-            <button className="chip link-chip" onClick={() => go(`/book/${firstPage}`)}>📗 Read & listen to this lesson in the book</button>
+            <button className="chip link-chip" onClick={() => go(`/book/${firstPage}`)}>📗 In the book</button>
           )}
-          <button className="chip link-chip" onClick={() => go(`/films/${lesson.unitId}/${lesson.id}`)}>🎬 Watch the film of this lesson</button>
+          <button className="chip link-chip" onClick={() => go(`/films/${lesson.unitId}/${lesson.id}`)}>🎬 Film</button>
           {lesson.activity && <span className="chip warn">Activity / project lesson</span>}
           {progress.quiz[lesson.id] != null && <span className="chip">Best score: {progress.quiz[lesson.id]}%</span>}
         </p>
-        <div className="overview">
-          <Inline text={x.overview || lesson.overview} />
-          <ArBlock><Inline text={lesson.overview} /></ArBlock>
-        </div>
-        <details className="objectives">
-          <summary><B en="🎯 What will you learn in this lesson?" ar="هتتعلم إيه في الدرس ده؟" inline /></summary>
+        {/* the lesson summary and goals are folded away so they don't take the screen on every tab */}
+        <details className="about-lesson">
+          <summary><B en="ℹ️ About this lesson" ar="عن الدرس ده" inline /></summary>
+          <div className="overview">
+            <Inline text={x.overview || lesson.overview} />
+            <ArBlock><Inline text={lesson.overview} /></ArBlock>
+          </div>
+          <h4><B en="🎯 What will you learn?" ar="هتتعلم إيه؟" inline /></h4>
           <ul>
             {lesson.objectives.map((o, k) => (
               <li key={k}><B en={x.objectives?.[k] || o} ar={o} /></li>
@@ -90,20 +102,7 @@ export default function LessonPage({ id, tab, go, progress, setProgress }) {
         {active === 'examples' && <Examples lesson={lesson} />}
         {active === 'try' && <TryQs lesson={lesson} progress={progress} setProgress={setProgress} />}
         {active === 'project' && <Project lesson={lesson} />}
-        {active === 'quiz' && (
-          <Quiz
-            key={lesson.id}
-            questions={lesson.quiz.map((q, k) => ({ ...q, whyEn: x.why?.[k] }))}
-            onFinish={(s, n) => {
-              const pct = Math.round((s / n) * 100)
-              setProgress((p) => ({
-                ...p,
-                quiz: { ...p.quiz, [lesson.id]: Math.max(pct, p.quiz[lesson.id] || 0) },
-                done: pct >= 70 ? { ...p.done, [lesson.id]: true } : p.done,
-              }))
-            }}
-          />
-        )}
+        {active === 'quiz' && <SelfTest lesson={lesson} setProgress={setProgress} />}
         {(() => {
           const k = tabs.findIndex((t) => t.id === active)
           const nx = tabs[k + 1]
@@ -346,6 +345,38 @@ function Project({ lesson }) {
           <ArBlock><Rich text={p.ar} /></ArBlock>
         </div>
       ))}
+    </div>
+  )
+}
+
+// Self-Test: 15 mixed questions (lesson quiz + assessments + key terms), a new set every time
+function SelfTest({ lesson, setProgress }) {
+  const [round, setRound] = useState(0)
+  const questions = useMemo(() => makeSelfTest(lesson.id), [lesson.id, round])
+  const bank = useMemo(() => selfTestBankSize(lesson.id), [lesson.id])
+  return (
+    <div>
+      <div className="selftest-head">
+        <p className="hint">
+          <B
+            en={`${questions.length} mixed questions from a bank of ${bank}: the lesson quiz, the weekly assessments and review questions, and the key terms. You get a new set every time.`}
+            ar={`${questions.length} سؤال متنوع من بنك فيه ${bank} سؤال: اختبار الدرس والتقييمات والمراجعة والمصطلحات. كل مرة بتطلع أسئلة جديدة.`}
+          />
+        </p>
+        <button className="btn small" onClick={() => setRound(round + 1)}>🔄 New questions</button>
+      </div>
+      <Quiz
+        key={lesson.id + '-' + round}
+        questions={questions}
+        onFinish={(s, n) => {
+          const pct = Math.round((s / n) * 100)
+          setProgress((p) => ({
+            ...p,
+            quiz: { ...p.quiz, [lesson.id]: Math.max(pct, p.quiz[lesson.id] || 0) },
+            done: pct >= 70 ? { ...p.done, [lesson.id]: true } : p.done,
+          }))
+        }}
+      />
     </div>
   )
 }

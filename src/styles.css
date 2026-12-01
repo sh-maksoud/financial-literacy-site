@@ -932,3 +932,56 @@ main select, main .chapter-sel { max-width: 100%; }
   .lang-toggle { padding: 0.35rem 0.6rem; font-size: 1.05rem; }
   .brand small { display: none; }
 }
+
+/* original pages viewer (phones / small screens) */
+.img-modal { position: fixed; inset: 0; z-index: 90; background: rgba(10, 20, 20, 0.82); display: flex; flex-direction: column; }
+.img-modal-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0.9rem; background: var(--surface); color: inherit; font-size: 0.9rem; }
+.img-modal-body { flex: 1; overflow-y: auto; padding: 0.8rem; display: grid; gap: 0.8rem; justify-items: center; }
+.img-modal-body img { width: 100%; max-width: 760px; border-radius: 8px; background: #fff; }
+
+/* paragraph tools: no wide column on the left – they appear only next to the paragraph you point at / that is being read */
+.blk { display: block; position: relative; padding: 0.2rem 0.4rem; }
+.blk-tools {
+  position: absolute; inset-inline-start: -30px; top: 0.3rem; flex-direction: column; gap: 0.1rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.blk:hover .blk-tools, .blk.reading .blk-tools { opacity: 1; pointer-events: auto; }
+.book-page { padding-inline-start: 2.4rem; }
+@media (hover: none), (max-width: 700px) {
+  .blk-tools { display: none; }
+  .book-page { padding-inline-start: 0.9rem; }
+}
+
+/* sidebar: units grouped in one section */
+.side-group-head {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0.5rem 0 0.3rem;
+  padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  font: inherit; font-weight: 800; font-size: 0.95rem; color: inherit; cursor: pointer;
+}
+.side-group-head.open, .side-group-head:hover { border-color: var(--brand); }
+.side-group-head i { font-style: normal; color: var(--muted); }
+.unit-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.35rem 0 0.5rem; }
+.unit-chips button {
+  padding: 0.4rem 0.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  font: inherit; font-weight: 700; font-size: 0.85rem; color: inherit; cursor: pointer;
+}
+.unit-chips button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.side-unit-name { font-size: 0.8rem; font-weight: 700; color: var(--muted); padding: 0.1rem 0.3rem 0.3rem; }
+.side-unit-name small { display: block; font-family: 'Cairo', sans-serif; }
+
+/* lesson header: lesson picker + folded summary */
+.lesson-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.lesson-select {
+  font: inherit; font-size: 0.88rem; font-weight: 600; max-width: 100%; padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit;
+}
+.lesson-head h1 { margin: 0.35rem 0 0.2rem; }
+.lesson-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.85rem; margin: 0.2rem 0 0.4rem; }
+.about-lesson { margin: 0.2rem 0 0.6rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.about-lesson > summary { cursor: pointer; padding: 0.55rem 0.8rem; font-weight: 700; font-size: 0.92rem; }
+.about-lesson[open] > summary { border-bottom: 1px dashed var(--line); }
+.about-lesson .overview { margin: 0.6rem 0.8rem; }
+.about-lesson h4 { margin: 0.6rem 0.8rem 0.2rem; font-size: 0.92rem; }
+.about-lesson ul { margin: 0 0.8rem 0.7rem; }
+.selftest-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
+.selftest-head .hint { margin: 0; flex: 1 1 260px; }

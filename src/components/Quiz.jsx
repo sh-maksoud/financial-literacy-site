@@ -18,7 +18,8 @@ export default function Quiz({ questions, onFinish, title, showSource }) {
   const prepared = useMemo(
     () =>
       questions.map((q) => {
-        const opts = shuffle(q.options.map((o, i) => ({ o, ok: i === q.correct })))
+        const all = q.options.map((o, i) => ({ o, ok: i === q.correct }))
+        const opts = q.keepOrder ? all : shuffle(all)
         return { ...q, opts }
       }),
     [questions],
@@ -92,6 +93,7 @@ export default function Quiz({ questions, onFinish, title, showSource }) {
       <div className="quiz-top">
         <span>Question {idx + 1} of {prepared.length}</span>
         {showSource && <span className="chip">Lesson {q.lessonId}</span>}
+        {q.src && <span className="chip">{q.src}</span>}
       </div>
       <div className="bar"><i style={{ width: `${(idx / prepared.length) * 100}%` }} /></div>
       <p className="en-q">{q.q}</p>

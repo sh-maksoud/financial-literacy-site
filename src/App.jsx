@@ -53,7 +53,7 @@ const NAV_REST = [
   ['/guide', '🧭', 'Study Guide', 'دليل المذاكرة'],
   ['/progress', '📊', 'My Progress', 'تقدمي'],
 ]
-export const VERSION = 'Version 21 · 1 Dec 2026'
+export const VERSION = 'Version 22 · 1 Dec 2026'
 
 export default function App() {
   const [route, go] = useHashRoute()
@@ -64,6 +64,7 @@ export default function App() {
   const [ar, setAr] = useStored('fl-ar', false)
   const [menu, setMenu] = useState(false)
   const [openUnit, setOpenUnit] = useState(null)
+  const [unitsOpenState, setUnitsOpen] = useState(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -111,6 +112,10 @@ export default function App() {
 
   const currentLesson = parts[0] === 'lesson' ? Number(parts[1]) : null
   const currentUnit = currentLesson ? units.find((u) => u.lessons.some((l) => l.id === currentLesson))?.id : null
+  const selUnit = openUnit || currentUnit || 1
+  const unitsOpen = unitsOpenState ?? !!currentLesson
+  // opening another lesson shows its own unit
+  useEffect(() => setOpenUnit(null), [currentLesson])
 
   return (
     <LangCtx.Provider value={ar}>
@@ -151,18 +156,28 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <div className="side-label">📚 Units & lessons</div>
-          <div className="side-units">
-            {units.map((u) => {
-              const open = openUnit === u.id || (openUnit === null && currentUnit === u.id)
-              return (
-                <div key={u.id} className="side-unit">
-                  <button className="side-unit-head" onClick={() => setOpenUnit(open ? 0 : u.id)}>
-                    <span>{u.icon} Unit {u.id}</span>
-                    <small>{u.en}{ar && <><br /><span lang="ar">{u.ar}</span></>}</small>
-                    <i>{open ? '−' : '+'}</i>
+          {/* all units in one group: open it, choose a unit, then a lesson */}
+          <button className={'side-group-head' + (unitsOpen ? ' open' : '')} onClick={() => setUnitsOpen(!unitsOpen)}>
+            <span>📚 Units & lessons</span>
+            <i>{unitsOpen ? '▾' : '▸'}</i>
+          </button>
+          {unitsOpen && (
+            <div className="side-units">
+              <div className="unit-chips">
+                {units.map((u) => (
+                  <button key={u.id} className={selUnit === u.id ? 'on' : ''} onClick={() => setOpenUnit(u.id)} title={u.en}>
+                    <span>{u.icon}</span> {u.id}
                   </button>
-                  {open && (
+                ))}
+              </div>
+              {(() => {
+                const u = units.find((x) => x.id === selUnit) || units[0]
+                return (
+                  <div className="side-unit">
+                    <div className="side-unit-name">
+                      Unit {u.id}: {u.en}
+                      {ar && <small lang="ar" dir="rtl">{u.ar}</small>}
+                    </div>
                     <ul>
                       {u.lessons.map((l) => (
                         <li key={l.id}>
@@ -176,11 +191,11 @@ export default function App() {
                         </li>
                       ))}
                     </ul>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+                  </div>
+                )
+              })()}
+            </div>
+          )}
           <div className="side-label">📝 Exams</div>
           <nav className="main-nav">
             {NAV_EXAMS.map(([to, ic, label, labelAr]) => (
